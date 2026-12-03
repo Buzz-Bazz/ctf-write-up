@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Checklist investigasi OSINT untuk CTF dengan progres otomatis, catatan, dan validasi flag.">
+<title>Checklist Investigasi OSINT CTF</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef1f4;--sf:#fbfcfd;--tx:#14202e;--mu:#566474;--bd:#cfd6de;--ac:#2f4bd8;--as:#e3e8fc;--co:#e2e7ed;--tg:#f4c83a;--tgx:#3d2f00;--wr:#8a5a00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--sf:#161d26;--tx:#e4e9f0;--mu:#8d9aaa;--bd:#27323f;--ac:#8aa0ff;--as:#1c2542;--co:#1d2733;--tg:#e8bf4a;--tgx:#2a2000;--wr:#e8bf4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--sf:#161d26;--tx:#e4e9f0;--mu:#8d9aaa;--bd:#27323f;--ac:#8aa0ff;--as:#1c2542;--co:#1d2733;--tg:#e8bf4a;--tgx:#2a2000;--wr:#e8bf4a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:850px;margin:0 auto;padding:20px 16px 48px}
+header{padding-bottom:16px;border-bottom:2px solid var(--tx);margin-bottom:8px}
+.hd{display:flex;align-items:center;gap:12px;justify-content:space-between}
+input,textarea,button{font:inherit;color:inherit}
+.title{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--bd);background:transparent;font-size:26px;font-weight:800;letter-spacing:-.02em;padding:4px 0}
+.title:focus{outline:none;border-bottom-color:var(--ac)}
+.stamp{flex:none;border:3px solid var(--ac);color:var(--ac);font-weight:800;letter-spacing:.12em;padding:2px 10px;transform:rotate(-6deg);border-radius:4px}
+.fl{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--mu)}
+.fl input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--mu)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+.bar{height:8px;background:var(--co);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .25s}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:8px;color:var(--mu);font-size:14px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px}
+.btn:hover,.chip:hover{border-color:var(--ac)}
+#out{width:100%;margin-top:10px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.sr{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
+.sr #q{flex:1;min-width:180px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;color:var(--tx)}
+.sr label{color:var(--mu);font-size:14px}
+.ph{border-left:3px solid var(--ac);margin:18px 0 0;padding-left:14px}
+summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;font-weight:800;font-size:18px;letter-spacing:-.01em;list-style:none;padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary .n{color:var(--ac);font-size:22px}
+summary .pt{flex:1}
+summary .cn{font-weight:400;font-size:13px;color:var(--mu)}
+h3{margin:14px 0 2px;font-size:14px;font-weight:600;color:var(--mu)}
+.it{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.it input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--mu);border-radius:4px;background:var(--sf);cursor:pointer;display:grid;place-content:center}
+.it input:checked{background:var(--ac);border-color:var(--ac)}
+.it input:checked::after{content:"✓";color:var(--bg);font-size:14px;font-weight:800;line-height:1}
+.it input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bd{flex:1;min-width:0}
+.ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.id{background:var(--tg);color:var(--tgx);font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border-radius:2px}
+.rc{font-size:12px;color:var(--wr);font-style:normal}
+.ok b{text-decoration:line-through;color:var(--mu);font-weight:400}
+.ok small{opacity:.6}
+small{display:block;margin-top:3px;color:var(--mu);font-size:13px;line-height:1.6}
+code{background:var(--co);padding:1px 5px;border-radius:3px;font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);word-break:break-word}
+.x{margin-left:auto;border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:18px;line-height:1}
+.add{display:flex;gap:6px;margin:12px 0 8px}
+.add input,.fr input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;color:var(--tx)}
+.ph textarea{width:100%;min-height:56px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;color:var(--tx);resize:vertical;margin-bottom:10px}
+.fb{margin-top:12px;padding:10px 12px;background:var(--as);border-radius:6px}
+.fb b{display:block;margin-bottom:6px}
+.fr{display:flex;gap:6px}
+.cd{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px}
+.cd span{margin-left:auto}.cd.y span{color:var(--ac);font-weight:600}.cd.n span{color:var(--wr)}
+.foot{color:var(--mu);font-size:13px;margin-top:28px}
+@media (max-width:520px){.title{font-size:21px}.fr{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <div class="hd"><input id="name" class="title" placeholder="Nama soal: klik untuk isi" aria-label="Nama soal"><span id="stamp" class="stamp" hidden>CLEAR</span></div>
+  <div class="fl"><label for="flag">Format flag</label><input id="flag" aria-label="Format flag"></div>
+  <div class="chips" id="chips" role="group" aria-label="Kategori OSINT"></div>
+  <div class="sr"><input id="q" placeholder="Cari langkah, tools, atau query (mis. crt.sh, site:, Sherlock)" aria-label="Cari langkah"><label><input type="checkbox" id="hd"> Sembunyikan yang selesai</label></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span id="pt"></span><span class="btns"><button class="btn" id="bClear" data-a="clear">Tandai CLEAR</button><button class="btn" data-a="exp">Salin status</button><button class="btn" data-a="rst">Reset</button></span></div>
+  <textarea id="out" rows="10" hidden readonly aria-label="Ringkasan status"></textarea>
+</header>
+<main id="phases"></main>
+<p class="foot">Progres tersimpan otomatis di browser ini. Klik “Salin status”, lalu tempel ke chat bersama temuan barumu agar checklist bisa diperbarui. Rujuk langkah lewat kode pada tag kuning, misalnya 3.2 atau 6.5. Gunakan hanya sumber terbuka dan tetap patuhi scope challenge.</p>
+</div>
+<script>
+const KEY='osint-ctf-checklist-v1';
+const SEED={rev:1,set:{},done:[],extra:{}};
+const TN={search:'Search Engine',identity:'Username & Identitas',infra:'Domain & Infrastruktur',social:'Social Media',geo:'Image & Geolocation',archive:'Archive & Repository'};
+const R=(id,t,d,rec)=>[id,t,d||'',rec?1:0];
+const P=[
+{id:"p1",n:1,t:"Triage, pemahaman soal & hipotesis",g:[
+{k:"all",i:[
+R("1.1","Baca deskripsi dan aturan challenge","Catat judul, narasi, petunjuk eksplisit, batasan scope, format flag, serta apa yang diminta untuk ditemukan.",1),
+R("1.2","Identifikasi entitas awal","Catat nama orang/organisasi, username, email, domain, URL, lokasi, tanggal, foto, nomor telepon, dan kata kunci unik dari soal.",1),
+R("1.3","Pisahkan fakta, petunjuk, dan asumsi","Buat tabel: informasi yang benar-benar diberikan, dugaan awal, dan hal yang masih perlu dibuktikan. Jangan anggap kemiripan nama sebagai kecocokan.",1),
+R("1.4","Buat hipotesis dan pertanyaan investigasi","Ubah soal menjadi pertanyaan spesifik: siapa, di mana, kapan, akun mana, hubungan apa, atau peristiwa apa yang harus ditemukan.",0),
+R("1.5","Catat scope dan batasan etis","Gunakan sumber terbuka dan aktivitas pasif terlebih dahulu. Jangan mencoba login, melewati kontrol akses, mengirim pesan, atau mengganggu layanan.",1),
+R("1.6","Buat direktori kerja dan catatan","Pisahkan folder sumber, screenshot, hasil pencarian, metadata, dan laporan. Catat URL, waktu akses, zona waktu, dan kata kunci.",0),
+R("1.7","Buat daftar variasi kata kunci","Siapkan variasi ejaan, nama panggilan, transliterasi, bahasa, tanda baca, serta kombinasi kata yang relevan.",0)
+]},
+{k:"all",l:"Tingkat lanjut",i:[
+R("1.8","Tentukan strategi pivot","Mulai dari petunjuk terkuat, lalu pivot dari username ke profil, profil ke tautan, domain ke subdomain, atau foto ke lokasi.",1),
+R("1.9","Rencanakan pencatatan sumber","Setiap klaim penting harus punya URL sumber, tanggal/waktu pengambilan, kutipan singkat atau deskripsi, dan tingkat keyakinan.",1)
+]}
+]},
+{id:"p2",n:2,t:"Search Engine & Advanced Search",g:[
+{k:"all",l:"Pencarian web",i:[
+R("2.1","Pencarian kata kunci dasar","Cari frasa persis dengan tanda kutip: `\"nama atau frasa\"`. Ulangi dengan variasi ejaan, alias, dan kata kunci konteks.",1),
+R("2.2","Operator pencarian Google/Bing","Coba `site:`, `filetype:`, `intitle:`, `inurl:`, `before:`, `after:`, `-kata`, dan `OR` sesuai kebutuhan.",1),
+R("2.3","Cari dokumen yang terindeks","Contoh: `site:example.com filetype:pdf \"kata kunci\"`. Periksa dokumen yang memang tersedia publik; jangan mencoba mengakses file privat.",0),
+R("2.4","Cari halaman dan subdomain tertentu","Gunakan `site:example.com` dan variasi domain untuk menemukan halaman yang terindeks mesin pencari.",0),
+R("2.5","Cari jejak kutipan atau teks unik","Cari potongan kalimat, nama file, username, atau pesan error yang unik menggunakan tanda kutip.",0),
+R("2.6","Gunakan beberapa mesin pencari","Bandingkan Google, Bing, DuckDuckGo, Brave Search, dan mesin pencari khusus bila hasil satu layanan terbatas.",0),
+R("2.7","Periksa tanggal dan konteks hasil","Bedakan tanggal publikasi, tanggal pembaruan, dan tanggal indeks. Buka sumber asli sebelum menyimpulkan.",1)
+]},
+{k:"all",l:"Teknik lanjutan",i:[
+R("2.8","Cari hasil berdasarkan rentang waktu","Gunakan filter tanggal atau operator `after:YYYY-MM-DD before:YYYY-MM-DD` jika didukung.",0),
+R("2.9","Cari hasil yang saling menguatkan","Ulangi query dengan istilah berbeda dan cari sumber independen yang mendukung temuan yang sama.",1),
+R("2.10","Catat query yang berhasil","Simpan query, mesin pencari, tanggal, dan ringkasan hasil agar pencarian dapat diulang.",0)
+]}
+]},
+{id:"p3",n:3,t:"Username, identitas & profil digital",g:[
+{k:"all",l:"Username & akun",i:[
+R("3.1","Cari username secara persis","Cari `\"username\"` di mesin pencari dan platform publik. Perhatikan variasi titik, garis bawah, angka, dan ejaan.",1),
+R("3.2","Pemeriksaan lintas platform","Gunakan Sherlock atau WhatsMyName sebagai petunjuk awal keberadaan username; verifikasi manual setiap hasil di situs asal.",1),
+R("3.3","Validasi apakah akun benar orang yang sama","Bandingkan foto profil, bio, tautan, bahasa, lokasi yang dinyatakan, riwayat posting, dan relasi publik. Username sama saja tidak cukup.",1),
+R("3.4","Analisis relasi antarprofil","Catat tautan silang dari bio, situs pribadi, GitHub, blog, atau profil publik lain. Bedakan relasi yang dinyatakan dan yang hanya dugaan.",0),
+R("3.5","Cari nama, alias, dan variasinya","Gunakan nama lengkap, nama panggilan, inisial, transliterasi, dan kombinasi dengan organisasi atau lokasi.",0),
+R("3.6","Pencarian email yang diberikan secara sah","Cari alamat email yang memang muncul dalam scope atau materi challenge; periksa publikasi dan kebocoran yang telah diumumkan secara legal.",1),
+R("3.7","Analisis jejak publik GitHub","Periksa profil, repository publik, README, commit yang terlihat publik, issue, dan tautan yang dipasang pemilik akun.",0)
+]},
+{k:"all",l:"Korelasi identitas",i:[
+R("3.8","Bandingkan zona waktu dan bahasa","Gunakan pola waktu posting, bahasa, dan kebiasaan penulisan hanya sebagai petunjuk pendukung, bukan bukti identitas tunggal.",0),
+R("3.9","Buat tabel alias dan tingkat keyakinan","Catat alias, platform, URL, indikator kecocokan, indikator yang bertentangan, dan confidence.",1),
+R("3.10","Hindari false positive","Periksa akun palsu, akun fan, akun lama, akun dengan nama sama, dan hasil otomatis yang keliru.",1)
+]}
+]},
+{id:"p4",n:4,t:"Domain, website, DNS & infrastruktur",g:[
+{k:"all",l:"Domain dan DNS",i:[
+R("4.1","WHOIS/RDAP domain","Periksa registrar, tanggal registrasi, nameserver, status domain, dan data registrant yang memang tersedia publik. Data privacy bukan bukti mencurigakan.",1),
+R("4.2","DNS record lookup","Periksa A, AAAA, MX, NS, TXT, CNAME, dan SOA menggunakan `dig`, `nslookup`, atau layanan DNS lookup.",1),
+R("4.3","Certificate Transparency","Cari domain dan subdomain di `crt.sh`. Sertifikat menunjukkan nama yang tercantum, bukan otomatis bahwa host masih aktif.",1),
+R("4.4","Enumerasi subdomain pasif","Gunakan sumber pasif seperti crt.sh, DNSdumpster, SecurityTrails (sesuai akses), dan `subfinder -passive`.",1),
+R("4.5","Periksa teknologi website","Gunakan Wappalyzer atau BuiltWith untuk petunjuk teknologi yang tampak dari sisi publik. Hasil fingerprint dapat keliru.",0),
+R("4.6","Periksa robots.txt dan sitemap","Buka `/robots.txt` dan `/sitemap.xml` pada domain dalam scope. Ini petunjuk struktur situs, bukan izin mengakses area terlarang.",0),
+R("4.7","Periksa redirect dan canonical URL","Catat HTTP redirect, domain akhir, canonical URL, serta perbedaan www/non-www dan HTTP/HTTPS.",0)
+]},
+{k:"all",l:"Analisis infrastruktur lanjutan",i:[
+R("4.8","Riwayat DNS dan hosting","Gunakan sumber historis yang sah untuk melihat perubahan IP, nameserver, atau provider. Catat tanggal dan sumber datanya.",0),
+R("4.9","Cari aset publik yang terhubung","Telusuri tautan resmi, halaman kontak, subdomain yang dipublikasikan, dan akun sosial yang ditautkan.",0),
+R("4.10","Periksa reputasi domain/IP","Gunakan VirusTotal, urlscan.io, atau layanan reputasi lain sebagai sinyal. Jangan unggah data privat atau sampel sensitif tanpa izin.",1),
+R("4.11","Validasi temuan dengan sumber kedua","Konfirmasi domain, organisasi, atau hubungan aset menggunakan sumber independen sebelum memasukkannya ke laporan.",1)
+]}
+]},
+{id:"p5",n:5,t:"Social Media & Digital Footprint",g:[
+{k:"all",l:"Konten dan jejak sosial publik",i:[
+R("5.1","Periksa profil dan bio publik","Catat nama tampilan, username, bio, tautan, tanggal yang terlihat, dan perubahan yang relevan.",1),
+R("5.2","Analisis posting publik","Cari posting yang relevan dengan kata kunci, tanggal, hashtag, lokasi yang dinyatakan, dan konteks percakapan.",1),
+R("5.3","Periksa interaksi publik","Amati mention, reply, repost, komentar, dan akun yang sering berinteraksi. Interaksi tidak otomatis membuktikan hubungan pribadi.",0),
+R("5.4","Cari hashtag dan tag lokasi","Gunakan hashtag, geotag, nama acara, dan kata kunci lokal untuk menemukan konten terkait.",0),
+R("5.5","Periksa tautan eksternal","Telusuri link-in-bio, situs pribadi, portofolio, kanal video, dan profil lain yang ditautkan secara publik.",0),
+R("5.6","Cari konten lintas platform","Bandingkan publikasi di platform berbeda untuk menemukan kronologi atau identitas konten yang sama.",0),
+R("5.7","Verifikasi akun resmi","Cocokkan tautan dari situs resmi, konsistensi branding, dan pengumuman lintas kanal; jangan hanya mengandalkan centang verifikasi.",1)
+]},
+{k:"all",l:"Konteks dan kronologi",i:[
+R("5.8","Susun kronologi posting","Catat tanggal, zona waktu, URL, isi relevan, dan apakah tanggal merupakan waktu publikasi atau waktu pengambilan.",1),
+R("5.9","Periksa konten yang dihapus melalui arsip","Gunakan arsip web yang tersedia secara publik bila ada. Jangan menganggap hasil cache atau arsip selalu lengkap.",0),
+R("5.10","Pisahkan fakta dari interpretasi","Tulis apa yang terlihat langsung dan apa yang disimpulkan. Hindari klaim sensitif atau identifikasi yang tidak didukung bukti.",1)
+]}
+]},
+{id:"p6",n:6,t:"Image, Video, Geolocation & Metadata",g:[
+{k:"all",l:"Analisis gambar dan video",i:[
+R("6.1","Reverse image search","Coba Google Lens, Bing Visual Search, TinEye, atau Yandex Images. Bandingkan sumber, versi crop, dan tanggal publikasi.",1),
+R("6.2","Periksa metadata file","Gunakan `exiftool -a -u -g1 gambar.jpg` untuk melihat kamera, waktu, software, GPS, dan metadata lain yang masih ada.",1),
+R("6.3","Periksa dimensi dan struktur file","Gunakan `file`, `identify`, atau `ffprobe`. Catat resolusi, format, durasi, frame rate, dan kemungkinan file hasil edit.",0),
+R("6.4","Cari petunjuk visual lokasi","Identifikasi papan nama, bahasa, marka jalan, arsitektur, nomor rute, vegetasi, bentuk bangunan, dan bentang alam.",1),
+R("6.5","Geolokasi menggunakan peta","Bandingkan petunjuk visual dengan Google Maps, OpenStreetMap, Street View, atau citra satelit yang tersedia.",1),
+R("6.6","Verifikasi lokasi dari beberapa petunjuk","Usahakan minimal dua atau lebih petunjuk independen seperti bentuk bangunan dan marka jalan. Catat kandidat alternatif.",1),
+R("6.7","Analisis bayangan dan matahari","Gunakan arah bayangan, orientasi objek, dan perkiraan waktu hanya sebagai petunjuk tambahan; perhitungannya memiliki ketidakpastian.",0),
+R("6.8","Analisis video per frame","Gunakan `ffmpeg` untuk mengambil frame berkala, lalu lakukan reverse image search dan pencocokan landmark.",0)
+]},
+{k:"all",l:"Pemeriksaan lanjutan",i:[
+R("6.9","Periksa manipulasi dan konteks gambar","Bandingkan versi gambar, crop, kompresi, watermark, dan sumber pertama yang ditemukan. Metadata dapat diubah atau dihapus.",1),
+R("6.10","Periksa koordinat GPS dengan hati-hati","Jika EXIF memuat GPS, plot koordinat dan bandingkan dengan konteks visual. Jangan menganggap metadata selalu autentik.",1),
+R("6.11","Catat estimasi dan toleransi lokasi","Tulis koordinat/kandidat lokasi, radius ketidakpastian, petunjuk pendukung, dan alasan menolak kandidat lain.",1)
+]}
+]},
+{id:"p7",n:7,t:"Archive, Repository & Historical OSINT",g:[
+{k:"all",l:"Arsip dan sumber historis",i:[
+R("7.1","Wayback Machine","Cari URL/domain di `web.archive.org` untuk melihat snapshot halaman yang pernah diarsipkan.",1),
+R("7.2","Bandingkan perubahan halaman","Bandingkan snapshot berdasarkan tanggal untuk melihat perubahan nama, tautan, konten, atau struktur situs.",0),
+R("7.3","Cari file dan dokumen publik","Cari PDF, presentasi, dokumen, dan lampiran yang memang dipublikasikan. Catat sumber asli dan tanggalnya.",0),
+R("7.4","Analisis repository publik","Periksa repository, release, issue, wiki, dan dokumentasi publik yang relevan dengan challenge.",1),
+R("7.5","Periksa riwayat commit publik","Gunakan commit history untuk memahami perubahan yang terlihat publik. Jangan mencoba memakai kredensial atau mengakses repository privat.",0),
+R("7.6","Cari paste dan forum publik","Cari string unik pada forum, paste site, blog, dan komunitas publik. Validasi konteks serta tanggal publikasinya.",0),
+R("7.7","Periksa dokumen dengan metadata","Gunakan ExifTool atau metadata viewer untuk memeriksa author, software, timestamps, dan properti dokumen.",0)
+]},
+{k:"all",l:"Sumber data khusus",i:[
+R("7.8","Cari data organisasi dan registri publik","Gunakan direktori/registri resmi yang relevan dengan negara dan organisasi dalam soal.",0),
+R("7.9","Periksa berita dan publikasi","Cari liputan media, pengumuman resmi, dan publikasi yang menguatkan kronologi atau hubungan entitas.",1),
+R("7.10","Validasi keaslian arsip","Catat URL arsip, timestamp snapshot, URL sumber, dan keterbatasan snapshot; arsip tidak selalu merepresentasikan seluruh halaman.",1)
+]}
+]},
+{id:"p8",n:8,t:"Korelasi bukti, verifikasi & flag",g:[
+{k:"all",l:"Analisis dan validasi",i:[
+R("8.1","Buat tabel entitas dan hubungan","Hubungkan orang, username, domain, organisasi, lokasi, file, dan peristiwa. Beri label hubungan yang terbukti dan yang masih hipotesis.",1),
+R("8.2","Susun timeline gabungan","Normalisasi tanggal dan zona waktu. Bedakan waktu kejadian, waktu publikasi, waktu arsip, dan waktu pengambilan bukti.",1),
+R("8.3","Triangulasi temuan","Usahakan temuan penting didukung lebih dari satu sumber independen. Catat sumber yang saling menyalin agar tidak dihitung sebagai bukti terpisah.",1),
+R("8.4","Evaluasi reliabilitas sumber","Nilai otoritas, kedekatan sumber dengan peristiwa, konsistensi, tanggal, dan kemungkinan bias atau manipulasi.",1),
+R("8.5","Buat matriks klaim dan bukti","Untuk setiap jawaban, tulis klaim, bukti pendukung, bukti yang bertentangan, sumber, dan tingkat keyakinan.",1),
+R("8.6","Cari kandidat jawaban/flag","Cocokkan temuan dengan pertanyaan challenge. Jangan menebak hanya dari satu petunjuk lemah.",1),
+R("8.7","Validasi format flag","Gunakan pengecek format di bawah. Pastikan prefix, kurung kurawal, kapitalisasi, dan isi sesuai instruksi challenge.",1),
+R("8.8","Periksa decoy dan alternatif","Uji kandidat terhadap semua petunjuk. Pastikan bukan akun mirip, lokasi alternatif, tanggal salah, atau hasil pencarian yang tidak relevan.",1),
+R("8.9","Tulis write-up yang dapat diulang","Tuliskan langkah, query, tools, URL sumber, screenshot, timestamp, dan alasan setiap kesimpulan.",1),
+R("8.10","Tandai CLEAR","Tandai CLEAR setelah jawaban diterima atau seluruh tujuan challenge terpenuhi dan bukti terdokumentasi.",1)
+]},
+{k:"all",l:"Tingkat lanjut",i:[
+R("8.11","Skor keyakinan dan keterbatasan","Beri label tinggi/sedang/rendah beserta alasan. Sebutkan data yang tidak tersedia dan keterbatasan platform.",1),
+R("8.12","Audit ulang jalur investigasi","Ulangi query utama, cek sumber primer, dan pastikan setiap kesimpulan memiliki jejak bukti yang dapat diperiksa.",0)
+]}
+]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const D=()=>({name:'',flag:'CTF{...}',types:{search:1,identity:1,infra:1,social:1,geo:1,archive:1},done:{},notes:{},custom:{},cands:[],cleared:0,rev:SEED.rev});
+let S,O={},Q='',H=0;
+const fl=x=>(!Q||(x[0]+' '+x[1]+' '+x[2]).toLowerCase().includes(Q))&&!(H&&S.done[x[0]]);
+function load(){let b={};try{b=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ S=Object.assign(D(),b);
+ if(b.rev!==SEED.rev){Object.assign(S,SEED.set);SEED.done.forEach(i=>S.done[i]=1);for(const p in SEED.extra){S.custom[p]=S.custom[p]||[];SEED.extra[p].forEach(x=>{if(!S.custom[p].some(y=>y.id===x.id))S.custom[p].push(x)})}S.rev=SEED.rev}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const on=g=>g.k==='all'||S.types[g.k];
+const okf=v=>{try{return new RegExp('^'+S.flag.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\.\\\.\\\./g,'.+')+'$').test(v.trim())}catch(e){return false}};
+function counts(){let t=0,d=0;const per={};P.forEach(p=>{let a=0,b=0;p.g.filter(on).forEach(g=>g.i.forEach(x=>{a++;if(S.done[x[0]])b++}));(S.custom[p.id]||[]).forEach(x=>{a++;if(S.done[x.id])b++});per[p.id]=[b,a];t+=a;d+=b});return{t,d,per}}
+const row=([id,t,d,rec,cu])=>`<label class="it${S.done[id]?' ok':''}"><input type="checkbox" data-id="${id}"${S.done[id]?' checked':''}><span class="bd"><span class="ln"><span class="id">${cu?'+':id}</span><b>${fm(t)}</b>${rec?'<em class="rc">rekomendasi</em>':''}${cu?'<button class="x" data-a="del" data-id="'+id+'" title="Hapus item" aria-label="Hapus item">×</button>':''}</span>${d?'<small>'+fm(d)+'</small>':''}</span></label>`;
+function flagBox(){return `<div class="fb"><b>Pengecek flag</b><div class="fr"><input id="cand" placeholder="Tempel kandidat, mis. ${esc(S.flag)}" aria-label="Kandidat flag"><button class="btn" data-a="cand">Cek format</button></div>${S.cands.map((c,i)=>`<div class="cd ${okf(c)?'y':'n'}"><code>${esc(c)}</code><span>${okf(c)?'✓ cocok format':'✗ tidak cocok'}</span><button class="x" data-a="rc" data-i="${i}" aria-label="Hapus kandidat">×</button></div>`).join('')}</div>`}
+function render(){
+ document.querySelectorAll('details[data-p]').forEach(d=>O[d.dataset.p]=d.open);
+ let h='';
+ P.forEach(p=>{
+  h+=`<details class="ph" data-p="${p.id}"${O[p.id]===false&&!Q?'':' open'}><summary><span class="n">${p.n}</span><span class="pt">${p.t}</span><span class="cn" id="c-${p.id}"></span></summary>`;
+  p.g.filter(on).forEach(g=>{const v=g.i.filter(fl);if(!v.length)return;if(g.l)h+=`<h3>${g.l}</h3>`;v.forEach(x=>h+=row(x))});
+  (S.custom[p.id]||[]).filter(x=>fl([x.id,x.t,x.d||''])).forEach(x=>h+=row([x.id,x.t,x.d||'',0,1]));
+  if(p.id==='p8')h+=flagBox();
+  h+=`<div class="add"><input data-add="${p.id}" placeholder="Tambah langkah atau temuan baru" aria-label="Tambah item fase ${p.n}"><button class="btn" data-a="add">Tambah</button></div><textarea data-note="${p.id}" placeholder="Catatan temuan fase ${p.n}" aria-label="Catatan fase ${p.n}">${esc(S.notes[p.id]||'')}</textarea></details>`;
+ });
+ $('#phases').innerHTML=h;head();prog();
+}
+function head(){
+ $('#chips').innerHTML=Object.keys(TN).map(k=>`<button class="chip${S.types[k]?' on':''}" data-a="type" data-k="${k}" aria-pressed="${!!S.types[k]}">${TN[k]}</button>`).join('');
+ $('#stamp').hidden=!S.cleared;
+ $('#bClear').textContent=S.cleared?'Batalkan CLEAR':'Tandai CLEAR';
+}
+function prog(){
+ const c=counts();
+ P.forEach(p=>{const e=$('#c-'+p.id);if(e)e.textContent=c.per[p.id][0]+'/'+c.per[p.id][1]});
+ const pc=c.t?Math.round(c.d/c.t*100):0;
+ $('#bar').style.width=pc+'%';
+ $('#pt').textContent=c.d+' dari '+c.t+' langkah selesai ('+pc+'%)';
+}
+function summary(){
+ const c=counts();
+ let s='[OSINT CTF] Soal: '+(S.name||'(tanpa nama)')+' | Flag: '+S.flag+' | Kategori: '+Object.keys(TN).filter(k=>S.types[k]).map(k=>TN[k]).join(', ')+'\\nProgress: '+c.d+'/'+c.t+(S.cleared?' | STATUS: CLEAR':'')+'\\n';
+ P.forEach(p=>{
+  s+='\\nFase '+p.n+': '+p.t+'\\n';
+  p.g.filter(on).forEach(g=>g.i.forEach(x=>s+='['+(S.done[x[0]]?'x':' ')+'] '+x[0]+' '+x[1]+'\\n'));
+  (S.custom[p.id]||[]).forEach(x=>s+='['+(S.done[x.id]?'x':' ')+'] (tambahan) '+x.t+'\\n');
+  if(S.notes[p.id])s+='Catatan: '+S.notes[p.id]+'\\n';
+ });
+ if(S.cands.length)s+='\\nKandidat flag: '+S.cands.join(' | ')+'\\n';
+ return s;
+}
+function addItem(p){const i=document.querySelector('[data-add="'+p+'"]');const v=i&&i.value.trim();if(!v)return;(S.custom[p]=S.custom[p]||[]).push({id:'x'+Date.now().toString(36),t:v});save();render()}
+function addCand(){const i=$('#cand');const v=i&&i.value.trim();if(!v)return;S.cands.push(v);save();render()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,d=b.closest('details'),p=d&&d.dataset.p;
+ if(a==='type'){S.types[b.dataset.k]=S.types[b.dataset.k]?0:1;save();render()}
+ else if(a==='add')addItem(p);
+ else if(a==='del'){e.preventDefault();S.custom[p]=S.custom[p].filter(x=>x.id!==b.dataset.id);delete S.done[b.dataset.id];save();render()}
+ else if(a==='cand')addCand();
+ else if(a==='rc'){S.cands.splice(+b.dataset.i,1);save();render()}
+ else if(a==='clear'){S.cleared=S.cleared?0:1;save();head()}
+ else if(a==='exp'){const o=$('#out');o.value=summary();o.hidden=false;o.focus();o.select();try{navigator.clipboard.writeText(o.value).catch(()=>{})}catch(x){}}
+ else if(a==='rst'){
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Yakin? Klik lagi';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset'},3000)}
+  else{S=D();save();$('#name').value='';$('#flag').value=S.flag;$('#out').hidden=true;b.textContent='Reset';delete b.dataset.arm;render()}
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target,id=t.dataset&&t.dataset.id;
+ if(t.id==='hd'){H=t.checked?1:0;render();return}
+ if(!id||t.type!=='checkbox')return;
+ if(t.checked)S.done[id]=1;else delete S.done[id];
+ t.closest('label').classList.toggle('ok',t.checked);save();prog();
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){Q=t.value.trim().toLowerCase();render();return}
+ else if(t.id==='name')S.name=t.value;
+ else if(t.id==='flag'){S.flag=t.value;if(S.cands.length)render()}
+ else if(t.dataset&&t.dataset.note)S.notes[t.dataset.note]=t.value;
+ else return;
+ save();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const t=e.target;
+ if(t.dataset&&t.dataset.add)addItem(t.dataset.add);else if(t.id==='cand')addCand();
+});
+load();$('#name').value=S.name;$('#flag').value=S.flag;render();
+</script>
+</body>
+</html>

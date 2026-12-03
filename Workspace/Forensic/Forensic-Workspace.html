@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Checklist Investigasi DFIR CTF</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#eef1f4;--sf:#fbfcfd;--tx:#14202e;--mu:#566474;--bd:#cfd6de;--ac:#2f4bd8;--as:#e3e8fc;--co:#e2e7ed;--tg:#f4c83a;--tgx:#3d2f00;--wr:#8a5a00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--sf:#161d26;--tx:#e4e9f0;--mu:#8d9aaa;--bd:#27323f;--ac:#8aa0ff;--as:#1c2542;--co:#1d2733;--tg:#e8bf4a;--tgx:#2a2000;--wr:#e8bf4a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--sf:#161d26;--tx:#e4e9f0;--mu:#8d9aaa;--bd:#27323f;--ac:#8aa0ff;--as:#1c2542;--co:#1d2733;--tg:#e8bf4a;--tgx:#2a2000;--wr:#e8bf4a;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:800px;margin:0 auto;padding:20px 16px 48px}
+header{padding-bottom:16px;border-bottom:2px solid var(--tx);margin-bottom:8px}
+.hd{display:flex;align-items:center;gap:12px;justify-content:space-between}
+input,textarea,button{font:inherit;color:inherit}
+.title{flex:1;min-width:0;border:0;border-bottom:1px dashed var(--bd);background:transparent;font-size:26px;font-weight:800;letter-spacing:-.02em;padding:4px 0}
+.title:focus{outline:none;border-bottom-color:var(--ac)}
+.stamp{flex:none;border:3px solid var(--ac);color:var(--ac);font-weight:800;letter-spacing:.12em;padding:2px 10px;transform:rotate(-6deg);border-radius:4px}
+.fl{display:flex;align-items:center;gap:10px;margin:12px 0 10px;color:var(--mu)}
+.fl input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;color:var(--tx)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chip{border:1px solid var(--bd);background:transparent;border-radius:999px;padding:4px 12px;cursor:pointer;color:var(--mu)}
+.chip.on{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+.bar{height:8px;background:var(--co);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .25s}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:8px;color:var(--mu);font-size:14px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btn{border:1px solid var(--bd);background:var(--sf);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:13px}
+.btn:hover,.chip:hover{border-color:var(--ac)}
+#out{width:100%;margin-top:10px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:8px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.sr{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;margin:0 0 12px}
+.sr #q{flex:1;min-width:180px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;color:var(--tx)}
+.sr label{color:var(--mu);font-size:14px}
+.ph{border-left:3px solid var(--ac);margin:18px 0 0;padding-left:14px}
+summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;font-weight:800;font-size:18px;letter-spacing:-.01em;list-style:none;padding:4px 0}
+summary::-webkit-details-marker{display:none}
+summary .n{color:var(--ac);font-size:22px}
+summary .pt{flex:1}
+summary .cn{font-weight:400;font-size:13px;color:var(--mu)}
+h3{margin:14px 0 2px;font-size:14px;font-weight:600;color:var(--mu)}
+.it{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd);cursor:pointer}
+.it input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:2px 0 0;border:2px solid var(--mu);border-radius:4px;background:var(--sf);cursor:pointer;display:grid;place-content:center}
+.it input:checked{background:var(--ac);border-color:var(--ac)}
+.it input:checked::after{content:"✓";color:var(--bg);font-size:14px;font-weight:800;line-height:1}
+.it input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.bd{flex:1;min-width:0}
+.ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.id{background:var(--tg);color:var(--tgx);font:700 11px/1 ui-monospace,Menlo,Consolas,monospace;padding:3px 5px;border-radius:2px}
+.rc{font-size:12px;color:var(--wr)}
+.ok b{text-decoration:line-through;color:var(--mu);font-weight:400}
+.ok small{opacity:.6}
+small{display:block;margin-top:3px;color:var(--mu);font-size:13px;line-height:1.6}
+code{background:var(--co);padding:1px 5px;border-radius:3px;font:12.5px ui-monospace,Menlo,Consolas,monospace;color:var(--tx);word-break:break-word}
+.x{margin-left:auto;border:0;background:transparent;color:var(--mu);cursor:pointer;font-size:18px;line-height:1}
+.add{display:flex;gap:6px;margin:12px 0 8px}
+.add input,.fr input{flex:1;min-width:0;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:6px 10px;color:var(--tx)}
+.ph textarea{width:100%;min-height:56px;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;color:var(--tx);resize:vertical;margin-bottom:10px}
+.fb{margin-top:12px;padding:10px 12px;background:var(--as);border-radius:6px}
+.fb b{display:block;margin-bottom:6px}
+.fr{display:flex;gap:6px}
+.cd{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:13px}
+.cd span{margin-left:auto}.cd.y span{color:var(--ac);font-weight:600}.cd.n span{color:var(--wr)}
+.foot{color:var(--mu);font-size:13px;margin-top:28px}
+@media (max-width:520px){.title{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="w">
+<header>
+  <div class="hd"><input id="name" class="title" placeholder="Nama soal: klik untuk isi" aria-label="Nama soal"><span id="stamp" class="stamp" hidden>CLEAR</span></div>
+  <div class="fl"><label for="flag">Format flag</label><input id="flag" aria-label="Format flag"></div>
+  <div class="chips" id="chips" role="group" aria-label="Tipe artefak"></div>
+  <div class="sr"><input id="q" placeholder="Cari langkah, command, atau kode (mis. malfind, 4688)" aria-label="Cari langkah"><label><input type="checkbox" id="hd"> Sembunyikan yang selesai</label></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span id="pt"></span><span class="btns"><button class="btn" id="bClear" data-a="clear">Tandai CLEAR</button><button class="btn" data-a="exp">Salin status</button><button class="btn" data-a="rst">Reset</button></span></div>
+  <textarea id="out" rows="10" hidden readonly aria-label="Ringkasan status"></textarea>
+</header>
+<main id="phases"></main>
+<p class="foot">Progres tersimpan otomatis di browser ini. Klik “Salin status”, lalu tempel ke chat bersama temuan barumu agar checklist bisa diperbarui. Rujuk langkah lewat kode di tag kuning, misalnya 2.M3.</p>
+</div>
+<script>
+const KEY='dfir-ctf-checklist-v1';
+const SEED={rev:1,set:{},done:[],extra:{}};
+const TN={mem:'Memory dump',net:'Network capture',disk:'Disk / VM',log:'Log & malware'};
+const R=(id,t,d,rec)=>[id,t,d||'',rec?1:0];
+const P=[
+{id:'p1',n:1,t:'Triage, integritas & profiling awal',g:[{k:'all',i:[
+R('1.1','Hash SHA256 & amankan bukti','`sha256sum *.raw *.vmem *.pcap* *.E01 *.dd *.ova | tee hashes.txt`, lalu `chmod 444` file asli dan kerja hanya di salinan. Cocokkan dengan hash dari panitia bila ada.'),
+R('1.2','Magic bytes & metadata','`file x`, `xxd x | head`, `exiftool x`, `binwalk x`. Cek ekstensi ≠ signature, polyglot, atau file tertanam di ekor file (`binwalk -e`).'),
+R('1.3','Embedded strings','`strings -a -n 8 x > s_ascii.txt` dan `strings -el -n 8 x > s_utf16.txt`. Grep: `grep -aiE "flag|ctf|passw|http|base64|powershell|cmd.exe" s_*.txt`.'),
+R('1.4','Nilai entropi','`binwalk -E x` atau `ent x`. Entropi >7.5 = bagian terenkripsi/terkompresi; catat offset lonjakannya (container terenkripsi, payload tersembunyi).'),
+R('1.5','Profil OS, arsitektur & struktur partisi','Memory: `vol -f m.raw windows.info` / `banners.Banners`. Disk: `mmls`, `fsstat -o <off>`, `ewfinfo`. PCAP: `capinfos`, `tshark -r f -q -z io,phs`. Catat OS, arsitektur, hostname, timezone.'),
+R('1.6','Seed IOC & kata kunci soal','Kumpulkan dari deskripsi soal: username, hostname, IP, domain, rentang waktu. Pakai sebagai bahan grep di semua fase.',1)]},
+{k:'all',l:'Tingkat lanjut',i:[
+R('1.7','Deteksi container terenkripsi','Cek signature LUKS (`cryptsetup luksDump`), BitLocker (`-FVE-FS-`), VeraCrypt (entropi tinggi tanpa header). Cari key/password di artefak lain sebelum brute force.'),
+R('1.8','Scan YARA awal','`yara -r rules/ evidence/` (rule publik Yara-Rules / ReversingLabs) untuk mengenali packer, webshell, dan beacon C2 sejak triage.'),
+R('1.9','Catat timezone & drift jam','Bandingkan timestamp file, log, dan pcap; catat offset UTC dan selisih jam sistem. Timezone salah = timeline salah.'),
+R('1.10','Daftar pertanyaan & hipotesis','Pecah soal jadi pertanyaan (siapa, kapan, bagaimana, apa yang dicuri). Tulis hipotesis awal dan perbarui tiap fase agar tidak terjebak rabbit hole.',1)]}]},
+{id:'p2',n:2,t:'Deep artifact extraction',g:[
+{k:'mem',l:'Memory dump',i:[
+R('2.M1','Proses & proses tersembunyi','`vol -f m.raw windows.pslist`, `windows.psscan` (bandingkan, selisihnya = hidden), `windows.pstree` (cari parent-child janggal, mis. winword → powershell).'),
+R('2.M2','Cmdline & environment variables','`windows.cmdline`, `windows.envars`, `windows.consoles`, `windows.cmdscan`. Cari argumen ter-encode, path aneh, env var berisi flag/key.'),
+R('2.M3','Koneksi jaringan','`windows.netscan` / `windows.netstat`. Petakan PID ↔ IP:port remote (C2, port non-standar).'),
+R('2.M4','File di memory','`windows.filescan | grep -iE "txt|docx|zip|kdbx|key|flag"`, lalu `windows.dumpfiles --virtaddr <addr>`.'),
+R('2.M5','Injeksi kode (malfind) & dump proses','`windows.malfind --dump` (region RWX / header MZ tanpa file backing). Dump proses: `windows.pslist --pid <PID> --dump`, `windows.memmap --pid <PID> --dump`.'),
+R('2.M6','Hunting strings pada dump','`strings -a` dan `strings -el` pada dump proses mencurigakan; grep format flag, URL, password.'),
+R('2.M7','Kredensial & registry','`windows.hashdump`, `windows.cachedump`, `windows.registry.hivelist`, `windows.registry.userassist`, `windows.registry.printkey` (cek Run key).'),
+R('2.M8','Memory Linux / macOS','Butuh ISF symbol sesuai kernel (cek `banners`): `linux.pslist`, `linux.bash`, `linux.lsof`, `linux.sockstat`, `linux.check_syscall`.',1),
+R('2.M9','DLL, handle & service','`windows.dlllist --pid <PID>`, `windows.handles`, `windows.svcscan`, `windows.ldrmodules` (DLL tidak terdaftar = injection/hollowing).'),
+R('2.M10','Rootkit & kernel','`windows.driverscan`, `windows.modules`, `windows.ssdt`, `windows.callbacks`; bandingkan `modules` vs `modscan`.'),
+R('2.M11','YARA & VAD scan','`windows.vadyarascan --yara-file rule.yar`, `yarascan.YaraScan`, `windows.vadinfo --pid <PID>` untuk region eksekusi mencurigakan.'),
+R('2.M12','LSASS & kredensial lanjutan','`windows.lsadump`; dump LSASS lalu `pypykatz lsa minidump lsass.dmp`; hash NTLM → `hashcat -m 1000`.'),
+R('2.M13','Timeline memory, token & privilege','`timeliner.Timeliner`, `windows.registry.hivescan`, `windows.privileges`, `windows.getsids`, `windows.sessions`.')]},
+{k:'net',l:'Network capture',i:[
+R('2.N1','Protocol Hierarchy & Conversations','Wireshark: Statistics → Protocol Hierarchy, Conversations, Endpoints. CLI: `tshark -r f.pcap -q -z io,phs -z conv,tcp -z endpoints,ip`.'),
+R('2.N2','Ekstrak objek file','File → Export Objects → HTTP / SMB / FTP-DATA / TFTP / IMF. CLI: `tshark -r f.pcap --export-objects http,out/`. Stream mentah: Follow TCP Stream → Save as Raw.'),
+R('2.N3','Dekripsi TLS','Edit → Preferences → Protocols → TLS → (Pre)-Master-Secret log (SSLKEYLOGFILE) atau RSA private key. CLI: `tshark -r f.pcap -o tls.keylog_file:keys.log -Y "http or http2"`.'),
+R('2.N4','Anomali exfiltration','DNS tunneling: `dns.qry.name.len > 40`, subdomain high-entropy, record TXT/NULL. ICMP: `icmp && data.len > 48`. Port custom: urutkan Conversations by bytes. Beaconing: I/O Graph (interval seragam).'),
+R('2.N5','Kredensial & protokol lawas','`http.authorization`, `ftp.request.command == "PASS"`, `telnet`, `smtp`, `ntlmssp`, `kerberos`; body POST: `http.request.method == "POST"`.'),
+R('2.N6','Capture USB / WiFi / Bluetooth','USB HID: `usbhid.data` → decode keycode jadi keystroke. WiFi 802.11: `aircrack-ng` crack handshake lalu dekripsi. BT: filter `btatt`.',1),
+R('2.N7','Fingerprint TLS & sertifikat','JA3/JA3S: `tshark -Y tls.handshake.type==1 -T fields -e tls.handshake.ja3`. Cek self-signed, CN aneh, masa berlaku pendek, SNI vs IP tujuan.'),
+R('2.N8','Jalankan IDS & NSM','`zeek -r f.pcap` (conn/dns/http/files.log), `suricata -r f.pcap -l out/`; NetworkMiner untuk ekstrak file, host, dan kredensial.'),
+R('2.N9','Analisis beaconing & C2','Hitung interval request (`tshark -T fields -e frame.time_delta_displayed`); jitter kecil = beacon. Cek User-Agent janggal, URI pendek berulang, ukuran POST konstan.'),
+R('2.N10','Lateral movement & Active Directory','SMB (`smb2.cmd`, named pipe svcctl/atsvc), DCERPC, Kerberoasting (`kerberos.msg_type==13`, etype 23), AS-REP roasting, NTLMv2 → `hashcat -m 5600`.'),
+R('2.N11','Covert channel pada header','Payload di TCP seq, IP ID, TTL, urgent pointer, header HTTP kustom, DoH, QUIC. Ekstrak dengan `scapy` atau `tshark -T fields`, lalu decode.',1)]},
+{k:'disk',l:'Disk image / VM',i:[
+R('2.D1','Partisi & file terhapus','`mmls img`, `fls -r -o <off> img`, `icat`, `tsk_recover`, atau Autopsy. Carving: `photorec`, `foremost`. Mount aman: `ewfmount` + `mount -o ro,noexec,loop,offset=<n>`.'),
+R('2.D2','$MFT, MACB & timestomping','`MFTECmd -f $MFT --csv out/`. Bandingkan $STANDARD_INFORMATION vs $FILE_NAME (selisih = timestomp). Cek `$UsnJrnl`, `$LogFile`, dan ADS (nama file berisi `:`).'),
+R('2.D3','Windows Registry & jejak eksekusi','RegRipper / Registry Explorer: Run/RunOnce, UserAssist, USBSTOR, ShimCache, AmCache, RecentDocs, SAM. Tambah Prefetch (`PECmd`), LNK, JumpLists, browser history.'),
+R('2.D4','Linux filesystem','`/etc/passwd` & `shadow`, crontab/systemd unit, `~/.ssh/authorized_keys`, `/var/log/auth.log`, `.bash_history`, `/tmp`, SUID: `find / -perm -4000 2>/dev/null`.'),
+R('2.D5','OVA / VM / container','`tar xvf x.ova` → `.vmdk`; `qemu-img convert -O raw x.vmdk x.raw`; `guestmount -a x.vmdk -i --ro /mnt/vm`. Cek snapshot (`.vmsn`/`.vmem`) dan layer Docker.',1),
+R('2.D6','Artefak Windows lanjutan','ShellBags, BAM/DAM, SRUM (`srum-dump`), ActivitiesCache.db (Timeline), Thumbcache, Recycle Bin ($I/$R), riwayat PowerShell (ConsoleHost_history.txt).'),
+R('2.D7','Volume Shadow Copy & unallocated','`vshadowinfo` / `vshadowmount`, bandingkan versi file lama; `blkls` + `strings` untuk unallocated space; cari jejak `sdelete` / wiping tool.'),
+R('2.D8','Persistence tersembunyi','WMI (`OBJECTS.DATA`), Scheduled Tasks XML, Services, BITS (`qmgr*.dat`), Startup folder, COM hijack, IFEO; Autoruns pada hive offline.'),
+R('2.D9','Kredensial, DPAPI & email','SAM+SYSTEM+SECURITY → `secretsdump.py -sam SAM -system SYSTEM LOCAL`; DPAPI masterkey; Chrome/Edge `Login Data` & `Cookies`; Outlook PST/OST.'),
+R('2.D10','Linux persistence & backdoor','`ld.so.preload`, modul PAM, systemd timer, `lsmod`, `wtmp`/`btmp` via `last -f` / `utmpdump`, `debsums -c`, journal ext4 (`debugfs`, `extundelete`).'),
+R('2.D11','Timeline filesystem','`fls -r -m / -o <off> img > body.txt`, lalu `mactime -b body.txt -d > tl.csv`; fokus jendela waktu insiden dan file baru di folder sistem/tmp.')]},
+{k:'log',l:'Log & malware artifact',i:[
+R('2.L1','Event log Windows (EVTX)','`chainsaw hunt` / `hayabusa` / `EvtxECmd`. Event ID: 4624/4625 (logon type), 4648, 4672, 4688, 4697 & 7045 (service), 4698 (schtask), 4720 (user baru), 1102 (log dihapus), PowerShell 4104, Sysmon 1/3/11/13.'),
+R('2.L2','Auth.log, syslog & web log','`grep -E "Failed|Accepted|sudo|useradd" auth.log`, `journalctl --since`. Access log: cari SQLi/LFI/webshell (`cmd=`, `eval(`), IP teratas via `awk | sort | uniq -c | sort -nr`.'),
+R('2.L3','Initial access → privesc → persistence','Tandai tiap tahap kill chain dengan timestamp & sumber log (phishing/brute force → eksekusi → sudo/token → cron/service/Run key).'),
+R('2.L4','Analisis statis artefak malware','`file`, `strings`, `capa`, Detect It Easy, `yara`; dokumen macro: `olevba`, `oledump.py`. Eksekusi dinamis hanya di VM terisolasi tanpa jaringan.'),
+R('2.L5','Lateral movement & RDP','RDP: 4624 type 10, 1149, 4778/4779; WinRM 91/168; PsExec (7045 PSEXESVC); DCSync 4662; Kerberos 4768/4769; lockout 4740.'),
+R('2.L6','Defender, PowerShell & Sysmon lanjutan','Defender 1116/1117/5001 + folder Quarantine; PowerShell 4103/4104, jejak AMSI bypass; Sysmon 8/10 (injection, akses LSASS).'),
+R('2.L7','Auditd & web server log','`ausearch -m EXECVE -ts today`, `aureport`; IIS/Apache/Nginx: user-agent scanner, URI panjang, response size anomali, upload ke webshell.'),
+R('2.L8','Reverse engineering payload','PE: imphash, entropi section, overlay, resource. .NET: dnSpy/ILSpy. Python exe: `pyinstxtractor` + `pycdc`. ELF: `readelf`, `ltrace`, `strace`. Shellcode: `scdbg`.'),
+R('2.L9','Config C2 & dokumen berbahaya','Cobalt Strike: `1768.py` / CobaltStrikeParser. RTF/OLE: `rtfobj`, `oleid`. PDF: `pdfid`, `pdf-parser`. LNK/ISO/HTA: `LECmd`, strings.')]}]},
+{id:'p3',n:3,t:'Deobfuscation, decoding & payload analysis',g:[{k:'all',i:[
+R('3.1','Decode PowerShell / script berlapis','`echo <b64> | base64 -d | iconv -f UTF-16LE -t UTF-8` atau CyberChef (From Base64 → Decode text UTF-16LE). Ganti `IEX` dengan `Write-Output` agar payload tercetak, bukan dijalankan. Ulangi tiap layer (gzip/deflate, -join, -replace).'),
+R('3.2','Macro, JS, bash & binary drop','`olevba --deobf`, `js-beautify`, `box-js`. Bash: `bash -n`, ganti `eval` jadi `echo`. Binary drop: carve header `MZ`/`ELF`, `upx -d`, `pe-sieve`, lalu Ghidra/IDA.'),
+R('3.3','XOR key & enkripsi custom','`xortool -c 20 file` / `xortool -b`; CyberChef XOR Brute Force. Known-plaintext: ciphertext XOR prefix flag (mis. `CTF{`) → key. Repeating key: Hamming distance.'),
+R('3.4','Kunci enkripsi di memory / trafik','`aeskeyfind`, `bulk_extractor`; grep `-----BEGIN`. Ambil key/IV dari argumen proses atau kode malware, lalu `openssl enc -d` / skrip Python. Hash password: `john` / `hashcat`; `.kdbx` → `keepass2john`.'),
+R('3.5','Encoding custom','CyberChef Magic; coba Base32/58/85, hex, URL, ROT, reversed, charset kustom. Reverse routine di malware, lalu tulis ulang decoder di Python.'),
+R('3.6','Steganografi & file tersembunyi','Pada gambar/audio hasil ekstraksi: `zsteg`, `steghide`, `binwalk`, cek LSB dan ADS; coba password dari artefak lain.',1)]},
+{k:'all',l:'Tingkat lanjut',i:[
+R('3.7','Cracking hash & archive','Mode hashcat: NTLM 1000, NetNTLMv2 5600, TGS 13100, AS-REP 18200, DCC2 2100, KeePass 13400. Archive: `zip2john`, `rar2john`, `office2john`, `pdf2john`; ZIP known-plaintext: `bkcrack`.'),
+R('3.8','Dekripsi trafik C2 dengan key hasil ekstraksi','Pakai key/IV dari memory atau malware, lalu decode payload PCAP dengan `scapy` + `pycryptodome` (RC4/AES-CBC/ChaCha20). Coba key = hash password, hardcoded, atau PBKDF2.'),
+R('3.9','Deobfuscate .NET, JS & VBA','`de4dot`, `de4js`, `pcodedmp` (VBA stomping), `ViperMonkey`; PowerShell: cetak variabel sebelum `iex` atau gunakan `Invoke-Deobfuscation`.'),
+R('3.10','Kompresi & transformasi bit','zlib/gzip/LZNT1/Xpress (CyberChef Raw Inflate), ROL/ROR, NOT, add/sub per-byte, RC4 key pendek; validasi hasil dengan `file` dan magic bytes.'),
+R('3.11','Stego lanjutan','`stegseek` (brute steghide), `pngcheck`, `exiftool -a`, spectrogram audio (Sonic Visualiser), stegsnow, zero-width Unicode, data tambahan setelah EOF.'),
+R('3.12','Skrip solver otomatis','Tulis skrip Python (`pwntools`, `scapy`, `pycryptodome`) agar langkah dekode bisa diulang dan dilampirkan ke write-up.',1)]}]},
+{id:'p4',n:4,t:'Timeline correlation & flag verification',g:[{k:'all',i:[
+R('4.1','Susun attack timeline','Normalisasi semua timestamp ke UTC (cek timezone dari 1.5). Alat: `log2timeline.py` + `psort.py`, atau tabel manual: waktu | artefak | event | IOC.'),
+R('4.2','Korelasi silang antar-artefak','Cocokkan PID memory ↔ koneksi PCAP ↔ file di disk ↔ event log (hash, IP, nama proses). Jawab semua pertanyaan soal: IP attacker, malware, persistence, dll.'),
+R('4.3','Ekstrak kandidat flag','`grep -aErn "<PREFIX>[{][^}]+[}]" out/ dumps/`, termasuk varian UTF-16 (`strings -el`), base64, hex, reversed, ROT13.'),
+R('4.4','Validasi format & anti-decoy','Pastikan cocok dengan format flag (pakai pengecek di bawah), konteksnya masuk akal, dan bukan decoy / rabbit hole.'),
+R('4.5','Tandai CLEAR & tulis write-up','Klik “Tandai CLEAR” di atas. Simpan tools, command, dan alur singkat sebagai write-up.',1)]},
+{k:'all',l:'Tingkat lanjut',i:[
+R('4.6','Mapping MITRE ATT&CK','Petakan tiap temuan ke teknik (mis. T1059.001, T1547.001, T1003.001, T1041) agar kronologi dan jawaban soal terstruktur.'),
+R('4.7','Tabel IOC lengkap','IP, domain, hash, mutex, path, registry key, user-agent, nama proses. Pastikan tiap IOC muncul di minimal dua artefak berbeda.'),
+R('4.8','Cek anti-forensics','Log dihapus (1102/104), timestomping, wiping, file packed, process hollowing, data di ADS/slack. Bukti yang hilang bisa jadi petunjuk.'),
+R('4.9','Flag terbagi & varian encoding','Flag bisa dipecah di beberapa artefak atau diubah: base64, hex, reversed, leet, hash dari nilai tertentu. Gabungkan dan uji tiap varian.'),
+R('4.10','Skor keyakinan & hipotesis cadangan','Beri skor yakin tiap kesimpulan. Bila flag ditolak, kembali ke hipotesis 1.10 dan periksa langkah yang di-skip.',1)]}]}
+];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fm=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const D=()=>({name:'',flag:'CTF{...}',types:{mem:1,net:1,disk:1,log:1},done:{},notes:{},custom:{},cands:[],cleared:0,rev:SEED.rev});
+let S,O={},Q='',H=0;
+const fl=x=>(!Q||(x[0]+' '+x[1]+' '+x[2]).toLowerCase().includes(Q))&&!(H&&S.done[x[0]]);
+function load(){let b={};try{b=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+ S=Object.assign(D(),b);
+ if(b.rev!==SEED.rev){Object.assign(S,SEED.set);SEED.done.forEach(i=>S.done[i]=1);for(const p in SEED.extra){S.custom[p]=S.custom[p]||[];SEED.extra[p].forEach(x=>{if(!S.custom[p].some(y=>y.id===x.id))S.custom[p].push(x)})}S.rev=SEED.rev}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const on=g=>g.k==='all'||S.types[g.k];
+const okf=v=>{try{return new RegExp('^'+S.flag.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/\\\.\\\.\\\./g,'.+')+'$').test(v.trim())}catch(e){return false}};
+function counts(){let t=0,d=0;const per={};P.forEach(p=>{let a=0,b=0;p.g.filter(on).forEach(g=>g.i.forEach(x=>{a++;if(S.done[x[0]])b++}));(S.custom[p.id]||[]).forEach(x=>{a++;if(S.done[x.id])b++});per[p.id]=[b,a];t+=a;d+=b});return{t,d,per}}
+const row=([id,t,d,rec,cu])=>`<label class="it${S.done[id]?' ok':''}"><input type="checkbox" data-id="${id}"${S.done[id]?' checked':''}><span class="bd"><span class="ln"><span class="id">${cu?'+':id}</span><b>${fm(t)}</b>${rec?'<em class="rc">rekomendasi</em>':''}${cu?'<button class="x" data-a="del" data-id="'+id+'" title="Hapus item" aria-label="Hapus item">×</button>':''}</span>${d?'<small>'+fm(d)+'</small>':''}</span></label>`;
+function flagBox(){return `<div class="fb"><b>Pengecek flag</b><div class="fr"><input id="cand" placeholder="Tempel kandidat, mis. ${esc(S.flag)}" aria-label="Kandidat flag"><button class="btn" data-a="cand">Cek format</button></div>${S.cands.map((c,i)=>`<div class="cd ${okf(c)?'y':'n'}"><code>${esc(c)}</code><span>${okf(c)?'✓ cocok format':'✗ tidak cocok'}</span><button class="x" data-a="rc" data-i="${i}" aria-label="Hapus kandidat">×</button></div>`).join('')}</div>`}
+function render(){
+ document.querySelectorAll('details[data-p]').forEach(d=>O[d.dataset.p]=d.open);
+ let h='';
+ P.forEach(p=>{
+  h+=`<details class="ph" data-p="${p.id}"${O[p.id]===false&&!Q?'':' open'}><summary><span class="n">${p.n}</span><span class="pt">${p.t}</span><span class="cn" id="c-${p.id}"></span></summary>`;
+  p.g.filter(on).forEach(g=>{const v=g.i.filter(fl);if(!v.length)return;if(g.l)h+=`<h3>${g.l}</h3>`;v.forEach(x=>h+=row(x))});
+  (S.custom[p.id]||[]).filter(x=>fl([x.id,x.t,x.d||''])).forEach(x=>h+=row([x.id,x.t,x.d||'',0,1]));
+  if(p.id==='p4')h+=flagBox();
+  h+=`<div class="add"><input data-add="${p.id}" placeholder="Tambah langkah atau temuan baru" aria-label="Tambah item fase ${p.n}"><button class="btn" data-a="add">Tambah</button></div><textarea data-note="${p.id}" placeholder="Catatan temuan fase ${p.n}" aria-label="Catatan fase ${p.n}">${esc(S.notes[p.id]||'')}</textarea></details>`;
+ });
+ $('#phases').innerHTML=h;head();prog();
+}
+function head(){
+ $('#chips').innerHTML=Object.keys(TN).map(k=>`<button class="chip${S.types[k]?' on':''}" data-a="type" data-k="${k}" aria-pressed="${!!S.types[k]}">${TN[k]}</button>`).join('');
+ $('#stamp').hidden=!S.cleared;
+ $('#bClear').textContent=S.cleared?'Batalkan CLEAR':'Tandai CLEAR';
+}
+function prog(){
+ const c=counts();
+ P.forEach(p=>{const e=$('#c-'+p.id);if(e)e.textContent=c.per[p.id][0]+'/'+c.per[p.id][1]});
+ const pc=c.t?Math.round(c.d/c.t*100):0;
+ $('#bar').style.width=pc+'%';
+ $('#pt').textContent=c.d+' dari '+c.t+' langkah selesai ('+pc+'%)';
+}
+function summary(){
+ const c=counts();
+ let s='[DFIR CTF] Soal: '+(S.name||'(tanpa nama)')+' | Flag: '+S.flag+' | Artefak: '+Object.keys(TN).filter(k=>S.types[k]).map(k=>TN[k]).join(', ')+'\nProgress: '+c.d+'/'+c.t+(S.cleared?' | STATUS: CLEAR':'')+'\n';
+ P.forEach(p=>{
+  s+='\nFase '+p.n+': '+p.t+'\n';
+  p.g.filter(on).forEach(g=>g.i.forEach(x=>s+='['+(S.done[x[0]]?'x':' ')+'] '+x[0]+' '+x[1]+'\n'));
+  (S.custom[p.id]||[]).forEach(x=>s+='['+(S.done[x.id]?'x':' ')+'] (tambahan) '+x.t+'\n');
+  if(S.notes[p.id])s+='Catatan: '+S.notes[p.id]+'\n';
+ });
+ if(S.cands.length)s+='\nKandidat flag: '+S.cands.join(' | ')+'\n';
+ return s;
+}
+function addItem(p){const i=document.querySelector('[data-add="'+p+'"]');const v=i&&i.value.trim();if(!v)return;(S.custom[p]=S.custom[p]||[]).push({id:'x'+Date.now().toString(36),t:v});save();render()}
+function addCand(){const i=$('#cand');const v=i&&i.value.trim();if(!v)return;S.cands.push(v);save();render()}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,d=b.closest('details'),p=d&&d.dataset.p;
+ if(a==='type'){S.types[b.dataset.k]=S.types[b.dataset.k]?0:1;save();render()}
+ else if(a==='add')addItem(p);
+ else if(a==='del'){e.preventDefault();S.custom[p]=S.custom[p].filter(x=>x.id!==b.dataset.id);delete S.done[b.dataset.id];save();render()}
+ else if(a==='cand')addCand();
+ else if(a==='rc'){S.cands.splice(+b.dataset.i,1);save();render()}
+ else if(a==='clear'){S.cleared=S.cleared?0:1;save();head()}
+ else if(a==='exp'){const o=$('#out');o.value=summary();o.hidden=false;o.focus();o.select();try{navigator.clipboard.writeText(o.value).catch(()=>{})}catch(x){}}
+ else if(a==='rst'){
+  if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Yakin? Klik lagi';setTimeout(()=>{delete b.dataset.arm;b.textContent='Reset'},3000)}
+  else{S=D();save();$('#name').value='';$('#flag').value=S.flag;$('#out').hidden=true;b.textContent='Reset';delete b.dataset.arm;render()}
+ }
+});
+document.addEventListener('change',e=>{
+ const t=e.target,id=t.dataset&&t.dataset.id;if(t.id==='hd'){H=t.checked?1:0;render();return}if(!id||t.type!=='checkbox')return;
+ if(t.checked)S.done[id]=1;else delete S.done[id];
+ t.closest('label').classList.toggle('ok',t.checked);save();prog();
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='q'){Q=t.value.trim().toLowerCase();render();return}
+ else if(t.id==='name')S.name=t.value;
+ else if(t.id==='flag'){S.flag=t.value;if(S.cands.length)render()}
+ else if(t.dataset&&t.dataset.note)S.notes[t.dataset.note]=t.value;
+ else return;
+ save();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const t=e.target;
+ if(t.dataset&&t.dataset.add)addItem(t.dataset.add);else if(t.id==='cand')addCand();
+});
+load();$('#name').value=S.name;$('#flag').value=S.flag;render();
+</script>
+</body>
+</html>
